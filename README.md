@@ -12,6 +12,8 @@ Paste any notes or study material → AI instantly generates flashcards, quizzes
 ## Tech Stack
 React · TypeScript · Tailwind CSS · Gemini API · localStorage · Vite
 
+DISCLAIMER - Will be needing API Key
+
 ## Getting Started
 git clone https://github.com/YOUR_USERNAME/flashforge.git
 cd flashforge
