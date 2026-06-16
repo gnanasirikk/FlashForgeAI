@@ -1,6 +1,6 @@
 // 
 
-export async function generateDeck(notes: string): Promise<{
+export async function generateDeck(_notes: string): Promise<{
   title: string
   summary: string
   cards: { question: string; answer: string }[]
