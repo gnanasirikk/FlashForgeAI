@@ -1,77 +1,43 @@
-import { useState } from 'react'
 import type { Flashcard } from '../types'
 
 interface Props {
   card: Flashcard
-  index: number
-  total: number
-  onNext: () => void
-  onPrev: () => void
+  flipped: boolean
+  onFlip: () => void
 }
 
-export default function FlashCard({ card, index, total, onNext, onPrev }: Props) {
-  const [flipped, setFlipped] = useState(false)
-
+export default function FlashCard({ card, flipped, onFlip }: Props) {
   return (
-    <div className="flex flex-col items-center justify-center py-10 px-6">
-      <div className="text-sm text-gray-400 mb-6">{index + 1} / {total}</div>
-
+    <div
+      className="w-full cursor-pointer select-none"
+      style={{ perspective: '1200px' }}
+      onClick={onFlip}
+      role="button"
+      aria-label={flipped ? 'Show question' : 'Show answer'}
+    >
       <div
-        className="w-full max-w-xl cursor-pointer"
-        style={{ perspective: '1000px' }}
-        onClick={() => setFlipped(f => !f)}
+        className="relative h-72 sm:h-80"
+        style={{
+          transition: 'transform 0.5s cubic-bezier(.2,.8,.2,1)',
+          transformStyle: 'preserve-3d',
+          transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+        }}
       >
         <div
-          style={{
-            transition: 'transform 0.5s',
-            transformStyle: 'preserve-3d',
-            transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
-            position: 'relative',
-            height: '260px',
-          }}
+          style={{ backfaceVisibility: 'hidden' }}
+          className="absolute inset-0 bg-white border border-gray-200 rounded-3xl shadow-md flex flex-col items-center justify-center p-6 sm:p-10 text-center overflow-y-auto"
         >
-          {/* Front */}
-          <div
-            style={{ backfaceVisibility: 'hidden' }}
-            className="absolute inset-0 bg-white border border-gray-200 rounded-2xl shadow-sm flex flex-col items-center justify-center p-8 text-center"
-          >
-            <span className="text-xs font-medium text-blue-400 uppercase tracking-wider mb-4">Question</span>
-            <p className="text-xl font-medium text-gray-800">{card.question}</p>
-            <p className="text-xs text-gray-400 mt-6">Click to reveal answer</p>
-          </div>
-
-          {/* Back */}
-          <div
-            style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
-            className="absolute inset-0 bg-blue-500 border border-blue-400 rounded-2xl shadow-sm flex flex-col items-center justify-center p-8 text-center"
-          >
-            <span className="text-xs font-medium text-blue-200 uppercase tracking-wider mb-4">Answer</span>
-            <p className="text-xl font-medium text-white">{card.answer}</p>
-          </div>
+          <span className="text-xs font-semibold text-indigo-500 uppercase tracking-wider mb-4">Question</span>
+          <p className="text-lg sm:text-2xl font-semibold text-gray-800 leading-snug">{card.question}</p>
+          <p className="text-xs text-gray-400 mt-6">Click or press Space to flip</p>
         </div>
-      </div>
-
-      <div className="flex items-center gap-4 mt-8">
-        <button
-          onClick={() => { setFlipped(false); onPrev() }}
-          disabled={index === 0}
-          className="px-5 py-2 border border-gray-200 rounded-xl text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-30 transition-colors"
+        <div
+          style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
+          className="absolute inset-0 bg-gradient-to-br from-indigo-600 to-violet-600 rounded-3xl shadow-md flex flex-col items-center justify-center p-6 sm:p-10 text-center overflow-y-auto"
         >
-          ← Prev
-        </button>
-        <button
-          onClick={() => setFlipped(false)}
-          className="px-5 py-2 bg-gray-100 rounded-xl text-sm text-gray-600 hover:bg-gray-200 transition-colors"
-        >
-          Flip
-        </button>
-        <button
-          onClick={() => { setFlipped(false); onNext() }}
-          disabled={index === total - 1}
-          className="px-5 py-2 border border-gray-200 rounded-xl text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-30 transition-colors"
-        >
-          Next →
-        </button>
+          <span className="text-xs font-semibold text-indigo-200 uppercase tracking-wider mb-4">Answer</span>
+          <p className="text-base sm:text-xl font-medium text-white leading-relaxed">{card.answer}</p>
+        </div>
       </div>
     </div>
   )

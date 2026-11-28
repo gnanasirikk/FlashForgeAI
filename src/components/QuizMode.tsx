@@ -6,107 +6,125 @@ interface Props {
   onBack: () => void
 }
 
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
+
 export default function QuizMode({ deck, onBack }: Props) {
   const [current, setCurrent] = useState(0)
   const [selected, setSelected] = useState<number | null>(null)
-  const [answers, setAnswers] = useState<boolean[]>([])
+  const [answers, setAnswers] = useState<number[]>([])
   const [done, setDone] = useState(false)
 
-  const question = deck.quiz[current]
-  const score = answers.filter(Boolean).length
+  const quiz = deck.quiz
+  const question = quiz[current]
+  const score = answers.filter((a, i) => a === quiz[i].correct).length
 
-  const handleSelect = (i: number) => {
-    if (selected !== null) return
-    setSelected(i)
+  const restart = () => {
+    setCurrent(0)
+    setSelected(null)
+    setAnswers([])
+    setDone(false)
   }
 
   const handleNext = () => {
     if (selected === null) return
-    const correct = selected === question.correct
-    const newAnswers = [...answers, correct]
-    setAnswers(newAnswers)
-
-    if (current + 1 >= deck.quiz.length) {
-      setDone(true)
-    } else {
+    setAnswers(a => [...a, selected])
+    if (current + 1 >= quiz.length) setDone(true)
+    else {
       setCurrent(c => c + 1)
       setSelected(null)
     }
   }
 
-  if (done) {
-    const pct = Math.round((score / deck.quiz.length) * 100)
+  if (quiz.length === 0) {
     return (
-      <div className="max-w-xl mx-auto px-6 py-16 text-center">
-        <div className="text-6xl mb-6">{pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '📚'}</div>
-        <h2 className="text-2xl font-bold text-gray-800 mb-2">
+      <div className="max-w-xl mx-auto px-6 py-16 text-center text-gray-500">
+        This deck has no quiz questions. <button onClick={onBack} className="text-indigo-600 font-semibold">Back to cards</button>
+      </div>
+    )
+  }
+
+  if (done) {
+    const pct = Math.round((score / quiz.length) * 100)
+    return (
+      <div className="max-w-xl mx-auto px-4 sm:px-6 py-12 text-center">
+        <div className="text-6xl mb-4">{pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '📚'}</div>
+        <h2 className="text-2xl font-bold text-gray-900 mb-1">
           {pct >= 80 ? 'Excellent!' : pct >= 50 ? 'Good effort!' : 'Keep studying!'}
         </h2>
         <p className="text-gray-500 mb-8">
-          You scored <span className="font-semibold text-blue-500">{score}/{deck.quiz.length}</span> ({pct}%)
+          You scored <span className="font-bold text-indigo-600">{score}/{quiz.length}</span> ({pct}%)
         </p>
 
         <div className="space-y-3 text-left mb-8">
-          {deck.quiz.map((q, i) => (
-            <div key={q.id} className={`border rounded-xl p-4 ${answers[i] ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}`}>
-              <p className="text-sm font-medium text-gray-700 mb-1">{q.question}</p>
-              <p className={`text-xs ${answers[i] ? 'text-green-600' : 'text-red-500'}`}>
-                {answers[i] ? '✓ Correct' : `✗ Correct answer: ${q.options[q.correct]}`}
-              </p>
-            </div>
-          ))}
+          {quiz.map((q, i) => {
+            const right = answers[i] === q.correct
+            return (
+              <div key={q.id ?? i} className={`border rounded-xl p-4 ${right ? 'border-emerald-200 bg-emerald-50' : 'border-red-200 bg-red-50'}`}>
+                <p className="text-sm font-medium text-gray-800 mb-1">{q.question}</p>
+                <p className={`text-xs ${right ? 'text-emerald-700' : 'text-red-600'}`}>
+                  {right ? '✓ Correct' : `✗ You chose "${q.options[answers[i]]}". Correct: ${q.options[q.correct]}`}
+                </p>
+                {q.explanation && <p className="text-xs text-gray-500 mt-1.5">{q.explanation}</p>}
+              </div>
+            )
+          })}
         </div>
 
-        <button onClick={onBack} className="bg-blue-500 hover:bg-blue-600 text-white font-medium px-6 py-2.5 rounded-xl text-sm transition-colors">
-          Back to deck
-        </button>
+        <div className="flex justify-center gap-3">
+          <button onClick={restart} className="border border-gray-200 bg-white hover:bg-gray-50 font-semibold px-5 py-2.5 rounded-xl text-sm">Retry quiz</button>
+          <button onClick={onBack} className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm">Back to cards</button>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="max-w-xl mx-auto px-6 py-10">
-      <div className="flex items-center justify-between mb-8">
-        <button onClick={onBack} className="text-sm text-gray-400 hover:text-gray-600">← Back</button>
-        <span className="text-sm text-gray-400">{current + 1} / {deck.quiz.length}</span>
+    <div className="max-w-xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <div className="flex items-center justify-between mb-6">
+        <button onClick={onBack} className="text-sm text-gray-400 hover:text-gray-700">← Cards</button>
+        <span className="text-sm text-gray-400">Question {current + 1} / {quiz.length}</span>
       </div>
 
       <div className="w-full bg-gray-100 rounded-full h-1.5 mb-8">
-        <div
-          className="bg-blue-500 h-1.5 rounded-full transition-all"
-          style={{ width: `${((current) / deck.quiz.length) * 100}%` }}
-        />
+        <div className="bg-indigo-500 h-1.5 rounded-full transition-all" style={{ width: `${(current / quiz.length) * 100}%` }} />
       </div>
 
-      <h2 className="text-xl font-semibold text-gray-800 mb-6">{question.question}</h2>
+      <h2 className="text-lg sm:text-xl font-bold text-gray-900 mb-6 leading-snug">{question.question}</h2>
 
-      <div className="space-y-3 mb-8">
+      <div className="space-y-3 mb-6">
         {question.options.map((opt, i) => {
-          let style = 'border-gray-200 bg-white hover:border-blue-300 hover:bg-blue-50'
+          let style = 'border-gray-200 bg-white hover:border-indigo-300 hover:bg-indigo-50'
           if (selected !== null) {
-            if (i === question.correct) style = 'border-green-400 bg-green-50'
+            if (i === question.correct) style = 'border-emerald-400 bg-emerald-50'
             else if (i === selected) style = 'border-red-400 bg-red-50'
             else style = 'border-gray-100 bg-gray-50 opacity-60'
           }
           return (
             <button
               key={i}
-              onClick={() => handleSelect(i)}
-              className={`w-full text-left border rounded-xl p-4 text-sm text-gray-700 transition-colors ${style}`}
+              onClick={() => selected === null && setSelected(i)}
+              className={`w-full text-left border rounded-xl p-4 text-sm text-gray-800 transition-colors flex gap-3 ${style}`}
             >
-              <span className="font-medium text-gray-400 mr-3">{['A', 'B', 'C', 'D'][i]}</span>
-              {opt}
+              <span className="font-bold text-gray-400">{LETTERS[i]}</span>
+              <span>{opt}</span>
             </button>
           )
         })}
       </div>
 
+      {selected !== null && question.explanation && (
+        <div className={`text-sm rounded-xl p-4 mb-6 ${selected === question.correct ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'}`}>
+          <span className="font-semibold">{selected === question.correct ? 'Correct! ' : 'Not quite. '}</span>
+          {question.explanation}
+        </div>
+      )}
+
       <button
         onClick={handleNext}
         disabled={selected === null}
-        className="w-full bg-blue-500 hover:bg-blue-600 disabled:opacity-40 text-white font-medium py-3 rounded-xl text-sm transition-colors"
+        className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-semibold py-3 rounded-xl text-sm transition-colors"
       >
-        {current + 1 === deck.quiz.length ? 'See Results' : 'Next Question →'}
+        {current + 1 === quiz.length ? 'See results' : 'Next question →'}
       </button>
     </div>
   )
